@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TOYBOX STUDIO — 3D Rig & Luau Converter</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="/assets/app-C_lZF4qm.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-libs-ctfVE0LT.js">
+  <link rel="modulepreload" crossorigin href="/assets/rig-hotpath-CDTAB18T.js">
+  <link rel="modulepreload" crossorigin href="/assets/app-core-C5RyyhWs.js">
+  <link rel="stylesheet" crossorigin href="/assets/style-GqBup6nu.css">
+</head>
+<body class="min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden flex flex-col select-none overflow-x-hidden">
+
+  
+  <header class="studio-header h-auto xl:h-[54px] shrink-0 z-30 px-2.5 sm:px-3 xl:px-4 py-2 xl:py-0 flex flex-wrap xl:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
+    
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-full overflow-hidden ring-1 ring-white/20 shrink-0 transition-transform duration-150 hover:scale-105">
+          <img src="/icon.png" alt="TOYBOX STUDIO" class="w-full h-full object-cover" />
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="brand-title text-[14px] font-bold tracking-tight">TOYBOX</span>
+          <span class="hidden 2xl:inline text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">Studio</span>
+        </div>
+      </div>
+
+      <div class="hidden sm:block h-4 w-px bg-white/10 mx-0.5"></div>
+
+      <div class="flex items-center gap-1">
+        <button type="button" id="btnUndo" disabled title="元に戻す (Ctrl+Z)" class="w-7 h-7 rounded-lg btn-ghost flex items-center justify-center">
+          <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <button type="button" id="btnRedo" disabled title="やり直す (Ctrl+Y)" class="w-7 h-7 rounded-lg btn-ghost flex items-center justify-center">
+          <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <button type="button" id="btnQuickPaste" title="AIが作った返答(JSON)を貼り付けて3Dに反映 (Ctrl+V)" class="h-7 px-2 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-100 text-[11px] font-semibold transition flex items-center gap-1 whitespace-nowrap">
+          <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>AIの返答を貼る</span>
+        </button>
+        <button type="button" id="btnQuickCloudSave" title="クラウド保存庫へ即保存 (Ctrl+S)" class="h-7 px-2 rounded-md btn-ghost text-zinc-200 text-[11px] font-semibold transition flex items-center gap-1">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden xl:inline">保存</span>
+        </button>
+        <button type="button" id="btnOpenGuide" title="かんたん3ステップ使い方ガイド" class="h-7 px-2 rounded-lg btn-ghost text-[11px] font-medium flex items-center gap-1 text-zinc-200">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-sky-300"></i>
+          <span class="hidden sm:inline">使い方</span>
+        </button>
+      </div>
+    </div>
+
+    
+    <nav class="flex items-center gap-0.5 bg-[#050608] p-1 rounded-xl border border-white/[0.08] order-3 xl:order-2 w-full xl:w-auto xl:shrink-0 justify-start overflow-x-auto no-scrollbar" aria-label="ワークフロー切替">
+      <button type="button" data-tab="prompt" class="tab-btn px-2 xl:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1 sm:gap-1.5 text-zinc-400 hover:text-zinc-100 whitespace-nowrap shrink-0">
+        <span class="step-num w-4 h-4 rounded-full bg-white/10 text-[10px] font-bold flex items-center justify-center mono">1</span>
+        <span>AIに頼む</span>
+      </button>
+      <i data-lucide="chevron-right" class="w-3 h-3 text-zinc-600 shrink-0"></i>
+      <button type="button" data-tab="studio" class="tab-btn px-2 xl:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1 sm:gap-1.5 bg-white/15 text-white whitespace-nowrap shrink-0">
+        <span class="step-num w-4 h-4 rounded-full bg-white/20 text-[10px] font-bold flex items-center justify-center mono">2</span>
+        <span>3Dで見る</span>
+      </button>
+      <i data-lucide="chevron-right" class="w-3 h-3 text-zinc-600 shrink-0"></i>
+      <button type="button" data-tab="script" class="tab-btn px-2 xl:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1 sm:gap-1.5 text-zinc-400 hover:text-zinc-100 whitespace-nowrap shrink-0">
+        <span class="step-num w-4 h-4 rounded-full bg-white/10 text-[10px] font-bold flex items-center justify-center mono">3</span>
+        <span>Robloxへ出力</span>
+      </button>
+      <div class="w-px h-3.5 bg-white/10 mx-0.5 sm:mx-1 shrink-0"></div>
+      <button type="button" data-tab="docs" class="tab-btn px-2 xl:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1 text-zinc-400 hover:text-zinc-100 whitespace-nowrap shrink-0" title="仕様と操作キー早見">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span>仕様</span>
+      </button>
+    </nav>
+
+    
+    <div class="flex items-center gap-1.5 order-2 xl:order-3 shrink-0">
+      <div class="hidden 2xl:flex items-center gap-2 bg-[#06070a] px-2.5 py-1 rounded-lg border border-white/[0.07] text-[11px] tabular" title="パーツ数（推奨90個以内 / 最大120個まで）">
+        <span class="flex items-center gap-1 text-zinc-300" title="PalletLightBrown (板)">
+          <span class="w-2 h-2 rounded-[2px] bg-[#dfb982]"></span>
+          <span class="text-zinc-500">板</span>
+          <strong id="countPallet" class="text-zinc-100 font-semibold">0</strong>
+        </span>
+        <span class="text-white/10">·</span>
+        <span class="flex items-center gap-1 text-zinc-300" title="LadderLightBrown (ハシゴ)">
+          <span class="w-2 h-2 rounded-[2px] bg-[#7dd3fc]"></span>
+          <span class="text-zinc-500">梯</span>
+          <strong id="countLadder" class="text-zinc-100 font-semibold">0</strong>
+        </span>
+        <span class="text-white/10">|</span>
+        <div class="flex items-center gap-1.5">
+          <span id="badgeTotal" class="font-semibold text-sky-200 mono text-[11px]">0/120</span>
+          <div class="relative w-12 h-1.5 rounded-full bg-slate-800/90 overflow-hidden" title="白線＝推奨90個ライン / 右端＝最大120個">
+            <div id="partsMeterBar" class="h-full bg-zinc-200 transition-all duration-300" style="width: 15%;"></div>
+            <div class="absolute top-0 bottom-0 left-[75%] w-px bg-amber-300/85 pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="headerQualityBtn" title="品質チェック結果を開く" class="hidden sm:flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold tabular hover:bg-emerald-500/15 transition">
+        <span id="headerQualityDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span id="headerQualityText">品質 100</span>
+      </button>
+
+      <button type="button" id="quickCopyScriptBtn" class="h-7 px-3 rounded-lg btn-primary text-[11px] flex items-center gap-1.5 whitespace-nowrap" title="今のモデルのRoblox用実行コードをコピー">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <span>Roblox用コピー</span>
+      </button>
+
+      
+      <div id="headerUserArea" class="hidden items-center gap-1 pl-1.5 border-l border-white/[0.1]">
+        <button type="button" id="btnOpenAdminKeys" class="hidden h-7 px-2 rounded-md btn-ghost text-[11px] text-amber-300 hover:text-amber-200 items-center gap-1 whitespace-nowrap" title="アクセスキー発行・管理（管理者専用）">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span class="hidden xl:inline">キー管理</span>
+        </button>
+        <button type="button" id="btnOpenAdminToys" class="hidden h-7 px-2 rounded-md btn-ghost text-[11px] text-amber-300 hover:text-amber-200 items-center gap-1 whitespace-nowrap" title="ユーザーが作成したTOY一覧を閲覧（管理者専用）">
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          <span class="hidden xl:inline">TOY閲覧</span>
+        </button>
+        <button type="button" id="btnOpenReleaseModal" class="h-7 px-2 rounded-md border text-[11px] font-semibold flex items-center gap-1 whitespace-nowrap transition bg-white/[0.04] border-white/[0.1] text-zinc-300 hover:text-white" title="アップデート状況・先行アクセス確認">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span id="btnReleaseBadgeText">UP</span>
+        </button>
+        <button type="button" id="btnSwitchLicenseKey" class="h-7 px-2 rounded-md btn-ghost text-[11px] text-zinc-300 hover:text-white flex items-center gap-1 whitespace-nowrap" title="新しいアクセスキーを追加・変更する">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span class="hidden xl:inline">キー追加/変更</span>
+        </button>
+        <div class="hidden md:flex items-center gap-1.5 h-7 px-1.5 xl:px-2 rounded-lg bg-white/[0.04] border border-white/[0.08] max-w-[140px]" id="headerUserBadge" title="ログイン中のアカウント">
+          <img id="headerUserAvatar" class="hidden w-4 h-4 rounded-full object-cover shrink-0" alt="" />
+          <span id="headerUserInitial" class="w-4 h-4 rounded-full bg-zinc-700 text-[9px] font-bold text-white flex items-center justify-center shrink-0">U</span>
+          <span id="headerUserName" class="hidden 2xl:inline text-[11px] text-zinc-200 font-medium truncate">ユーザー</span>
+        </div>
+        <button type="button" id="btnLogout" class="h-7 px-2 rounded-lg btn-ghost text-[11px] text-zinc-400 hover:text-rose-300 flex items-center gap-1 whitespace-nowrap" title="ログアウト">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden xl:inline">ログアウト</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  
+  <main class="flex-1 min-h-0 lg:h-[calc(100dvh-54px)] lg:overflow-hidden flex flex-col">
+
+    
+    
+    
+    <section id="tab-studio" class="tab-panel flex-1 min-h-0 lg:h-full flex flex-col lg:flex-row lg:overflow-hidden">
+
+      
+      <div id="mobileStudioDockBar" class="lg:hidden order-2 shrink-0 px-2.5 py-1.5 bg-[#0a0c11] border-t border-b border-white/[0.08] grid grid-cols-2 gap-1.5">
+        <button type="button" data-mdock="left" class="mdock-btn py-1.5 px-3 rounded-md text-xs font-semibold bg-white/15 text-white transition flex items-center justify-center gap-1.5">
+          <i data-lucide="list-tree" class="w-3.5 h-3.5"></i>
+          <span>見本・パーツ構造</span>
+        </button>
+        <button type="button" data-mdock="right" class="mdock-btn py-1.5 px-3 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.04] transition flex items-center justify-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>調整・JSON・品質</span>
+        </button>
+      </div>
+
+      
+      <aside id="studioLeftDock" class="w-full lg:w-[232px] xl:w-[272px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.07] studio-panel flex flex-col lg:h-full overflow-hidden order-3 lg:order-1">
+        
+        <div class="p-2.5 border-b border-white/[0.07]">
+          <div class="flex items-center justify-between gap-1 mb-2 bg-[#07080b] p-0.5 rounded-lg border border-white/[0.07]">
+            <button type="button" id="dockTabPresets" class="flex-1 py-1 px-1.5 rounded-md text-[10px] font-bold bg-white/10 text-white transition flex items-center justify-center gap-1">
+              <i data-lucide="layers" class="w-3 h-3"></i>
+              <span>見本 (15)</span>
+            </button>
+            <button type="button" id="dockTabLibrary" class="flex-1 py-1 px-1.5 rounded-md text-[10px] font-medium text-zinc-400 hover:text-white transition flex items-center justify-center gap-1">
+              <i data-lucide="bookmark" class="w-3 h-3"></i>
+              <span>保存庫</span>
+              <span id="libraryCountBadge" class="px-1 rounded bg-white/10 text-[10px] mono text-zinc-300">0</span>
+            </button>
+            <button type="button" id="dockTabCollab" class="flex-1 py-1 px-1.5 rounded-md text-[10px] font-medium text-zinc-400 hover:text-white transition flex items-center justify-center gap-1" title="招待コードで複数人共同編集">
+              <i data-lucide="users" class="w-3 h-3"></i>
+              <span>共同</span>
+              <span id="collabCountBadge" class="px-1 rounded bg-white/10 text-[10px] mono text-zinc-300">0</span>
+            </button>
+          </div>
+
+          <div id="dockPanelPresets" class="space-y-1.5">
+            
+            <div class="grid grid-cols-3 gap-1 bg-[#07080b] p-0.5 rounded-lg border border-white/[0.08]" title="各テンプレートのパーツ規模を切替（1クリックで即反映）">
+              <button type="button" data-ptier="compact" class="preset-tier-btn py-1 px-1 rounded-md text-center transition text-zinc-400 hover:text-white">
+                <div class="text-[10px] font-bold leading-tight">軽量</div>
+                <div class="text-[10px] opacity-75 mono">〜50個</div>
+              </button>
+              <button type="button" data-ptier="dense" class="preset-tier-btn py-1 px-1 rounded-md text-center transition bg-white/15 text-white font-semibold">
+                <div class="text-[10px] font-bold leading-tight">標準</div>
+                <div class="text-[10px] opacity-75 mono">〜90個</div>
+              </button>
+              <button type="button" data-ptier="max" class="preset-tier-btn py-1 px-1 rounded-md text-center transition text-zinc-400 hover:text-white">
+                <div class="text-[10px] font-bold leading-tight">大型</div>
+                <div class="text-[10px] opacity-75 mono">巨大サイズ</div>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-preset="snake" class="preset-btn px-2.5 py-1.5 rounded-lg btn-ghost text-left group">
+                <div class="text-[11px] font-semibold text-zinc-200 group-hover:text-white truncate">メカニカルドラゴン</div>
+                <div class="text-[10px] text-zinc-500 mono"><span data-preset-count="snake">72</span>個 · 飛行・蛇行</div>
+              </button>
+              <button type="button" data-preset="spider" class="preset-btn px-2.5 py-1.5 rounded-lg btn-ghost text-left group">
+                <div class="text-[11px] font-semibold text-zinc-200 group-hover:text-white truncate">クモ型ウォーカー</div>
+                <div class="text-[10px] text-zinc-500 mono"><span data-preset-count="spider">75</span>個 · 8脚IK</div>
+              </button>
+              <button type="button" data-preset="tank" class="preset-btn px-2.5 py-1.5 rounded-lg btn-ghost text-left group">
+                <div class="text-[11px] font-semibold text-zinc-200 group-hover:text-white truncate">重戦車</div>
+                <div class="text-[10px] text-zinc-500 mono"><span data-preset-count="tank">73</span>個 · 砲塔旋回</div>
+              </button>
+              <button type="button" data-preset="fighter" class="preset-btn px-2.5 py-1.5 rounded-lg btn-ghost text-left group">
+                <div class="text-[11px] font-semibold text-zinc-200 group-hover:text-white truncate">ジェット戦闘機</div>
+                <div class="text-[10px] text-zinc-500 mono"><span data-preset-count="fighter">49</span>個 · 飛行</div>
+              </button>
+              <button type="button" data-preset="mecha" class="preset-btn col-span-2 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.14] text-left transition flex items-center justify-between group">
+                <div class="min-w-0 pr-2">
+                  <div class="text-[11px] font-bold text-white truncate">二足歩行メカ</div>
+                  <div class="text-[10px] text-zinc-400 truncate">剣・盾・翼・マント付き / IK歩行</div>
+                </div>
+                <span class="shrink-0 px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px] font-bold mono"><span data-preset-count="mecha">83</span>個</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="dockPanelLibrary" class="hidden space-y-1.5">
+            <div class="flex items-center gap-1">
+              <button type="button" id="btnSaveToLibrary" class="flex-1 py-1.5 px-2.5 rounded-lg btn-primary text-[11px] flex items-center justify-center gap-1.5">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                <span id="btnSaveToLibraryLabel">クラウドに保存</span>
+              </button>
+              <button type="button" id="btnRefreshLibrary" class="h-[30px] w-[30px] rounded-lg btn-ghost flex items-center justify-center text-zinc-400 hover:text-white shrink-0" title="クラウド保存庫を再読み込み">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="libraryCloudMeta" class="flex items-center justify-between text-[10px] text-zinc-500 px-0.5">
+              <span>アカウントに自動同期</span>
+              <span id="libraryCapacityText" class="mono">0 / 50</span>
+            </div>
+            <button type="button" id="btnImportLocalLibrary" class="hidden w-full py-1 px-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 text-amber-200 text-[10px] font-medium transition">
+              この端末の旧保存データをクラウドへ取り込む
+            </button>
+            <div id="libraryListContainer" class="max-h-44 overflow-y-auto space-y-1 pr-0.5"></div>
+          </div>
+
+          <div id="dockPanelCollab" class="hidden space-y-2">
+            
+            <div id="collabActiveBox" class="hidden rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span id="collabActiveTitle" class="text-[11px] font-bold text-white truncate">共同プロジェクト</span>
+                  </div>
+                  <div id="collabActiveMeta" class="text-[10px] text-emerald-200/80 mono truncate mt-0.5">v1 · 自動同期中</div>
+                </div>
+                <button type="button" id="btnCollabExit" class="px-1.5 py-0.5 rounded btn-ghost text-[10px] text-zinc-300 hover:text-white shrink-0" title="共同編集モードを終了">終了</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" id="btnCollabCopyCode" class="flex-1 py-1 px-2 rounded-md bg-white/10 hover:bg-white/15 text-[10px] font-semibold text-white mono truncate flex items-center justify-center gap-1" title="招待コードをコピー">
+                  <i data-lucide="copy" class="w-3 h-3 shrink-0"></i>
+                  <span id="collabActiveCode">TEAM-XXXX-XXXX</span>
+                </button>
+                <button type="button" id="btnCollabRotateCode" class="hidden h-6 px-1.5 rounded-md btn-ghost text-[10px] text-zinc-300" title="招待コードを再発行">再発行</button>
+                <button type="button" id="btnCollabSyncNow" class="h-6 px-2 rounded-md btn-primary text-[10px] font-bold shrink-0" title="変更を今すぐ同期">同期</button>
+              </div>
+              <div id="collabConflictBanner" class="hidden rounded bg-amber-500/15 border border-amber-400/40 p-1.5 space-y-1">
+                <div id="collabConflictText" class="text-[10px] text-amber-200">他のメンバーが先に更新しました</div>
+                <div class="flex gap-1">
+                  <button type="button" id="btnCollabPullLatest" class="flex-1 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-white font-semibold">最新を取得</button>
+                  <button type="button" id="btnCollabForcePush" class="flex-1 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/40 text-[10px] text-amber-100 font-semibold">自分ので上書き</button>
+                </div>
+              </div>
+              <div id="collabMembersList" class="max-h-24 overflow-y-auto space-y-1 pt-1 border-t border-white/10"></div>
+            </div>
+
+            
+            <div class="flex items-center gap-1">
+              <button type="button" id="btnCreateCollab" class="flex-1 py-1.5 px-2.5 rounded-lg btn-primary text-[11px] flex items-center justify-center gap-1.5">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>このモデルを共同化</span>
+              </button>
+              <button type="button" id="btnRefreshCollab" class="h-[30px] w-[30px] rounded-lg btn-ghost flex items-center justify-center text-zinc-400 hover:text-white shrink-0" title="共同プロジェクト一覧を更新">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <form id="collabJoinForm" class="flex items-center gap-1">
+              <input id="collabJoinCodeInput" type="text" maxlength="24" placeholder="招待コード TEAM-..." class="flex-1 min-w-0 h-7 px-2 rounded-md studio-input text-[11px] mono uppercase" />
+              <button type="submit" id="btnJoinCollab" class="h-7 px-2.5 rounded-md btn-ghost text-[11px] font-semibold text-zinc-200 hover:text-white shrink-0">参加</button>
+            </form>
+            <div id="collabListContainer" class="max-h-36 overflow-y-auto space-y-1 pr-0.5"></div>
+          </div>
+        </div>
+
+        
+        <div class="px-3 pt-2.5 pb-2 flex flex-col gap-2 border-b border-white/[0.06]">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
+              <i data-lucide="list-tree" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>パーツ構造</span>
+              <span id="partListHint" class="text-zinc-500 font-normal mono">(82/120)</span>
+            </span>
+            <div class="flex items-center gap-1">
+              <button type="button" id="btnUnhideAll" class="hidden h-6 px-1.5 rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-200 text-[10px] font-semibold">全表示</button>
+              <button type="button" id="btnAddPallet" class="h-6 px-1.5 rounded-md btn-ghost text-[10px] font-semibold flex items-center gap-1" title="板を追加">
+                <span class="w-1.5 h-1.5 rounded-[2px] bg-[#dfb982]"></span>
+                <span>+板</span>
+              </button>
+              <button type="button" id="btnAddLadder" class="h-6 px-1.5 rounded-md btn-ghost text-[10px] font-semibold flex items-center gap-1" title="ハシゴを追加">
+                <span class="w-1.5 h-1.5 rounded-[2px] bg-[#7dd3fc]"></span>
+                <span>+梯</span>
+              </button>
+              <button type="button" id="btnOpenToyCatalog" class="h-6 px-1.5 rounded-md btn-ghost text-[10px] font-semibold text-emerald-300 hover:text-emerald-200 flex items-center gap-1" title="199種のトイ図鑑から追加">
+                <span>+トイ</span>
+              </button>
+              <button type="button" id="btnClearAllParts" class="h-6 px-1.5 rounded-md btn-ghost text-[10px] font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 flex items-center gap-0.5" title="モデルの全パーツを一括消去（Ctrl+Zで復元可）">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                <span>全消去</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap xl:flex-nowrap items-center gap-1">
+            <div class="flex items-center bg-[#07080b] p-0.5 rounded-lg border border-white/[0.07] text-[10px] shrink-0">
+              <button type="button" data-omode="tree" class="outliner-mode-btn px-1.5 py-0.5 rounded-md bg-white/10 text-white font-semibold">階層</button>
+              <button type="button" data-omode="flat" class="outliner-mode-btn px-1.5 py-0.5 rounded-md text-zinc-400 hover:text-white">一覧</button>
+            </div>
+            <div class="flex items-center bg-[#07080b] p-0.5 rounded-lg border border-white/[0.07] text-[10px] shrink-0">
+              <button type="button" data-filter="all" class="outliner-filter-btn px-1.5 py-0.5 rounded-md bg-white/10 text-white font-semibold">全</button>
+              <button type="button" data-filter="pallet" class="outliner-filter-btn px-1.5 py-0.5 rounded-md text-zinc-400 hover:text-white">板</button>
+              <button type="button" data-filter="ladder" class="outliner-filter-btn px-1.5 py-0.5 rounded-md text-zinc-400 hover:text-white">梯</button>
+            </div>
+            <div class="relative basis-full xl:basis-auto flex-1 min-w-0">
+              <input type="text" id="outlinerSearch" placeholder="絞り込み..." class="w-full h-6 px-2 rounded-lg studio-input text-[11px] select-text" />
+            </div>
+          </div>
+        </div>
+
+        <div id="partsListContainer" class="flex-1 overflow-y-auto p-2 space-y-0.5 max-h-[42dvh] lg:max-h-none"></div>
+      </aside>
+
+      
+      <div class="flex-1 min-w-0 relative flex flex-col h-[52dvh] min-h-[340px] max-h-[580px] lg:h-auto lg:min-h-0 lg:max-h-none bg-[#0d0e11] order-1 lg:order-2 overflow-hidden" id="viewportContainer">
+
+        
+        <div class="absolute top-3 left-3 right-3 flex flex-col gap-1.5 pointer-events-none z-10">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            
+            <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+              <div class="hud-glass p-1 rounded-xl flex items-center gap-0.5" title="操作ツール (Q選択 / W移動 / E回転)">
+                <button type="button" id="gizmoSelectBtn" data-gizmo="select" class="gizmo-mode-btn vp-btn-active px-2 py-1 rounded-lg text-[11px] transition flex items-center gap-1" title="選択 (Q)">
+                  <i data-lucide="mouse-pointer" class="w-3 h-3"></i>
+                  <span class="hidden sm:inline">選択</span>
+                </button>
+                <button type="button" id="gizmoMoveBtn" data-gizmo="translate" class="gizmo-mode-btn px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition flex items-center gap-1" title="移動 (W)">
+                  <i data-lucide="move-3d" class="w-3 h-3"></i>
+                  <span class="hidden sm:inline">移動</span>
+                </button>
+                <button type="button" id="gizmoRotateBtn" data-gizmo="rotate" class="gizmo-mode-btn px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition flex items-center gap-1" title="回転 (E)">
+                  <i data-lucide="rotate-3d" class="w-3 h-3"></i>
+                  <span class="hidden sm:inline">回転</span>
+                </button>
+              </div>
+
+              <div class="hud-glass p-1 rounded-xl flex items-center gap-0.5">
+                <button type="button" id="camPresetIso" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-200 text-[11px] font-medium transition">斜め</button>
+                <button type="button" id="camPresetFront" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition">正面</button>
+                <button type="button" id="camPresetSide" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition">側面</button>
+                <button type="button" id="camPresetTop" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition">真上</button>
+                <div class="w-px h-3.5 bg-white/10 mx-0.5"></div>
+                <button type="button" id="btnFitCam" class="px-2 py-1 rounded-lg hover:bg-white/10 text-white text-[11px] font-semibold transition flex items-center gap-1" title="全体表示">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                  <span class="hidden xl:inline">全体</span>
+                </button>
+                <button type="button" id="btnFocusSelected" class="px-2 py-1 rounded-lg hover:bg-white/10 text-sky-300 text-[11px] font-medium transition hidden" title="選択パーツへ寄る">
+                  <i data-lucide="crosshair" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            
+            <div class="relative flex items-center gap-1.5 pointer-events-auto">
+              <div class="hud-glass p-1 rounded-xl flex items-center gap-0.5">
+                <button type="button" id="btnPlayAnim" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-[11px] font-semibold transition flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>再生中</span>
+                </button>
+                <div class="w-px h-3.5 bg-white/10 mx-0.5"></div>
+                <button type="button" id="btnToggleSkeleton" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition" title="ボーン関節・IK目標点を表示">骨格</button>
+                <button type="button" id="btnToggleScaleDummy" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition" title="Robloxキャラ(身長5st)とサイズ比較">サイズ比</button>
+                <div class="w-px h-3.5 bg-white/10 mx-0.5"></div>
+                <button type="button" id="btnViewportMenu" class="px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-200 text-[11px] font-medium transition flex items-center gap-1" title="その他の表示オプション">
+                  <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+                  <span>表示</span>
+                </button>
+                <button type="button" id="btnToggleWideViewport" class="hidden lg:flex px-2 py-1 rounded-lg hover:bg-white/10 text-zinc-300 hover:text-white text-[11px] font-medium transition items-center gap-1" title="左右パネルを隠して3Dを広く表示 (Tab)">
+                  <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              
+              <div id="viewportMenuPopover" class="hidden absolute right-0 top-10 w-56 hud-glass rounded-xl p-2 space-y-1 z-30 shadow-2xl">
+                <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">表示・確認オプション</div>
+                <button type="button" id="camPresetBack" class="vp-menu-item"><span>背面視点 (+Z)</span><span class="text-[10px] text-zinc-500">視点</span></button>
+                <button type="button" id="btnToggleOrtho" class="vp-menu-item"><span>平行投影 (三面図)</span><span class="text-[10px] text-zinc-500">OFF</span></button>
+                <button type="button" id="btnAutoRotate" class="vp-menu-item"><span>ターンテーブル回転</span><span class="text-[10px] text-zinc-500">OFF</span></button>
+                <div class="h-px bg-white/[0.07] my-1"></div>
+                <button type="button" id="btnToggleBoneGuide" class="vp-menu-item"><span>部位ガイド色 (確認用)</span><span class="text-[10px] text-zinc-500">OFF</span></button>
+                <button type="button" id="btnToggleXray" class="vp-menu-item"><span>内部透過 (X-Ray)</span><span class="text-[10px] text-zinc-500">OFF</span></button>
+                <button type="button" id="btnToggleGrid" class="vp-menu-item vp-menu-item-on"><span>床グリッド</span><span class="text-[10px] text-sky-300">ON</span></button>
+                <button type="button" id="btnToggleMainBox" class="vp-menu-item"><span>Main基準軸 (赤枠)</span><span class="text-[10px] text-zinc-500">OFF</span></button>
+                <button type="button" id="btnViewportQualityWire" class="vp-menu-item vp-menu-item-warn"><span>品質警告枠</span><span class="text-[10px] text-rose-300">ON</span></button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <div id="hoverPartBadge" class="hidden hud-glass px-2.5 py-1 rounded-lg text-[11px] text-zinc-100 mono flex items-center gap-1.5"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+              <div id="boneGuideNotice" class="hidden px-2.5 py-1 rounded-lg bg-sky-950/85 border border-sky-400/35 text-sky-200 text-[10px] font-semibold backdrop-blur-md">
+                確認用の色分け（Roblox実機は木目固定）
+              </div>
+              <div id="explodeNotice" class="hidden px-2.5 py-1 rounded-lg bg-amber-950/85 border border-amber-400/35 text-amber-200 text-[10px] font-semibold backdrop-blur-md">
+                分解表示中（座標は変わりません）
+              </div>
+            </div>
+          </div>
+
+          
+          <div id="testDriveBanner" class="hidden hud-glass px-3 py-1.5 rounded-xl border border-emerald-400/35 text-[11px] text-emerald-100 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-400 text-zinc-950 text-[10px] font-extrabold">操縦テスト中</span>
+              <span class="hidden sm:inline text-zinc-200">WASD / タッチパッド水平移動（傾きなし・角度一定） · ドラッグ/ピンチ 360°視点</span>
+              <span class="sm:hidden text-zinc-200 text-[10px]">スティック移動 · 画面ドラッグ回転 · ピンチ拡大</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnTestLockHeading" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-zinc-100 text-[10px] font-bold border border-white/15">角度: カメラ向き</button>
+              <button type="button" id="btnToggleWebTouchPad" class="px-2 py-0.5 rounded-md bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-[10px] font-bold border border-sky-400/30">スマホパッド</button>
+              <button type="button" id="btnExitTestDrive" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold">終了 (Esc)</button>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="dropZoneOverlay" class="hidden absolute inset-2 rounded-2xl border-2 border-dashed border-sky-400/70 bg-[#080b12]/90 backdrop-blur-md z-30 flex flex-col items-center justify-center gap-2 pointer-events-none">
+          <div class="text-sm font-bold text-white">JSONファイルをドロップして読み込み</div>
+          <div class="text-xs text-zinc-400">今のモデルは自動で「保存庫」に退避されます</div>
+        </div>
+
+        
+        <div id="previewGimmickDock" class="absolute bottom-3 left-3 right-3 flex flex-col gap-2 pointer-events-none z-20">
+          <div id="previewActionButtons" class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-0.5 pointer-events-auto empty:hidden"></div>
+
+          
+          <div id="webMobileDrivePad" class="hidden w-full flex items-end justify-between pointer-events-none pt-1">
+            
+            <div id="webStickBase" class="touch-pad-zone pointer-events-auto relative w-[108px] h-[108px] rounded-full bg-[#0b0e15]/78 border border-white/20 backdrop-blur-md shadow-xl flex items-center justify-center shrink-0">
+              <span class="absolute top-1.5 left-1/2 -translate-x-1/2 text-[9px] text-zinc-400 pointer-events-none">▲</span>
+              <span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[9px] text-zinc-400 pointer-events-none">▼</span>
+              <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-zinc-400 pointer-events-none">◀</span>
+              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-zinc-400 pointer-events-none">▶</span>
+              <div id="webStickKnob" class="w-11 h-11 rounded-full bg-zinc-100/90 border-2 border-sky-400 shadow-lg pointer-events-none"></div>
+            </div>
+
+            
+            <div class="touch-pad-zone pointer-events-auto flex items-end gap-2 shrink-0">
+              <div class="flex flex-col gap-2">
+                <button type="button" id="webBtnSprint" class="w-14 h-11 rounded-xl bg-[#0b0e15]/82 border border-white/20 text-[10px] font-bold text-zinc-200 backdrop-blur-md active:scale-95 transition">ダッシュ</button>
+                <button type="button" id="webBtnLockAng" class="w-14 h-11 rounded-xl bg-[#0b0e15]/82 border border-white/20 text-[10px] font-bold text-zinc-200 backdrop-blur-md active:scale-95 transition">カメラ向き</button>
+              </div>
+              <div class="flex flex-col gap-2">
+                <button type="button" id="webBtnUp" class="w-16 h-12 py-2.5 rounded-2xl bg-[#0b0e15]/88 border border-sky-400/40 text-[11px] font-extrabold text-white backdrop-blur-md active:bg-sky-500/40 transition">▲ 上昇</button>
+                <button type="button" id="webBtnDown" class="w-16 h-12 py-2.5 rounded-2xl bg-[#0b0e15]/88 border border-white/20 text-[11px] font-extrabold text-zinc-200 backdrop-blur-md active:bg-sky-500/40 transition">▼ 下降</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="simTransportRow" class="flex flex-wrap xl:flex-nowrap items-center justify-between gap-1.5 min-w-0">
+            <div class="hud-glass px-2.5 py-1.5 rounded-xl flex flex-nowrap items-center gap-1.5 sm:gap-2 pointer-events-auto text-[11px] overflow-x-auto no-scrollbar min-w-0 max-w-full">
+              <label class="flex items-center gap-1 whitespace-nowrap" title="歩行・移動の仮想スピード">
+                <span class="text-[10px] font-semibold text-zinc-400">速度</span>
+                <input type="range" id="simSpeedRange" min="0" max="100" value="35" class="w-11 sm:w-12 studio-slider" />
+                <span id="simSpeedVal" class="mono text-zinc-200 w-5 text-right text-[10px]">35</span>
+              </label>
+
+              <div class="w-px h-3 bg-white/10 hidden sm:block"></div>
+
+              <label class="flex items-center gap-1 whitespace-nowrap" title="旋回テスト（Wクリックで戻す）">
+                <span class="text-[10px] font-semibold text-zinc-400">旋回</span>
+                <input type="range" id="simTurnRange" min="-100" max="100" value="0" class="w-9 studio-slider" />
+              </label>
+
+              <label class="flex items-center gap-1 whitespace-nowrap" title="高度テスト">
+                <span class="text-[10px] font-semibold text-zinc-400">高度</span>
+                <input type="range" id="simAltRange" min="0" max="80" value="12" class="w-8 studio-slider" />
+              </label>
+
+              <label class="flex items-center gap-1 whitespace-nowrap" title="砲塔・頭部の照準テスト（Wクリックで戻す）">
+                <span class="text-[10px] font-semibold text-zinc-400">照準</span>
+                <input type="range" id="simAimRange" min="-90" max="90" value="0" class="w-9 studio-slider" />
+              </label>
+
+              <div class="w-px h-3 bg-white/10 hidden sm:block"></div>
+
+              <label class="flex items-center gap-1 whitespace-nowrap" title="重なり構造を広げて確認（Wクリックで0%）">
+                <span class="text-[10px] font-semibold text-amber-300/90">分解</span>
+                <input type="range" id="explodeRange" min="0" max="100" value="0" class="w-10 studio-slider" />
+                <span id="explodeVal" class="mono text-zinc-300 w-6 text-right text-[10px]">0%</span>
+              </label>
+
+              <button type="button" id="btnResetSim" title="スライダーをリセット" class="w-5 h-5 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition shrink-0">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
+              <button type="button" id="btnToggleTestDrive" class="hud-glass px-3 py-1.5 rounded-xl hover:bg-white/10 border border-emerald-400/25 text-zinc-100 text-[11px] font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="WASD移動＋360°カメラをブラウザ上で試乗">
+                <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                <span>操縦テスト</span>
+              </button>
+              <div class="hud-glass px-2.5 py-1.5 rounded-xl hidden xl:flex items-center gap-1.5 text-[11px] text-zinc-400 whitespace-nowrap shrink-0" title="左ドラッグ: 回転 / 右ドラッグ: 移動 / ホイール: 拡大縮小">
+                <span id="bboxReadout" class="mono text-zinc-300 text-[10px] whitespace-nowrap">0.0 × 0.0 × 0.0 st</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <aside id="studioRightDock" class="hidden lg:flex w-full lg:w-[292px] xl:w-[356px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.07] studio-panel flex-col lg:h-full overflow-hidden order-4 lg:order-3">
+        <div class="p-2 border-b border-white/[0.07] bg-[#090a0e] grid grid-cols-3 gap-1 shrink-0">
+          <button type="button" data-rtab="props" class="rtab-btn py-1.5 px-1.5 xl:px-2 rounded-lg text-[11px] font-bold bg-white/10 text-white transition flex items-center justify-center gap-1 xl:gap-1.5 whitespace-nowrap">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>調整</span>
+          </button>
+          <button type="button" data-rtab="json" title="AIの設計データ(JSON)を直接表示・編集" class="rtab-btn py-1.5 px-1.5 xl:px-2 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition flex items-center justify-center gap-1 xl:gap-1.5 whitespace-nowrap">
+            <i data-lucide="braces" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>データ</span>
+          </button>
+          <button type="button" data-rtab="quality" class="rtab-btn py-1.5 px-1.5 xl:px-2 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition flex items-center justify-center gap-1 whitespace-nowrap">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>品質</span>
+            <span id="rtabQualityBadge" class="px-1 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 mono">100</span>
+          </button>
+        </div>
+
+        
+        <div id="rtab-props" class="rtab-panel flex-1 overflow-y-auto p-3.5 space-y-3.5">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">選択パーツ</span>
+              <div class="flex items-center gap-1">
+                <button type="button" id="btnDupPart" disabled title="複製" class="h-6 px-2 rounded-md btn-ghost text-[10px] font-semibold flex items-center gap-1">
+                  <i data-lucide="copy-plus" class="w-3 h-3"></i>
+                  <span>複製</span>
+                </button>
+                <button type="button" id="btnMirrorPart" disabled title="左右対称コピー" class="h-6 px-2 rounded-md btn-ghost text-[10px] font-semibold flex items-center gap-1">
+                  <i data-lucide="flip-horizontal-2" class="w-3 h-3"></i>
+                  <span>反転</span>
+                </button>
+                <button type="button" id="btnDeletePart" disabled title="削除 (Delete)" class="h-6 px-2 rounded-md bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-[10px] font-semibold transition disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>削除</span>
+                </button>
+              </div>
+            </div>
+
+            
+            <div id="noPartSelectedMsg" class="studio-card rounded-xl p-3.5 space-y-2.5">
+              <div class="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-zinc-400"></i>
+                <span>パーツをクリックで個別調整</span>
+              </div>
+              <div class="grid grid-cols-1 gap-1.5">
+                <button type="button" id="btnEmptyPasteJson" class="w-full py-2 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                  <span>AIの返答を貼り付ける</span>
+                </button>
+                <button type="button" id="btnEmptyGoPrompt" class="w-full py-2 px-3 rounded-lg btn-ghost text-[11px] font-semibold flex items-center justify-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5 text-zinc-300"></i>
+                  <span>① AIに作りたいものを頼む</span>
+                </button>
+              </div>
+            </div>
+
+            
+            <div id="partInspectorFields" class="hidden studio-card rounded-xl p-3 space-y-3 text-xs">
+              <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                <div class="flex items-center gap-2">
+                  <span id="selectedPartLabel" class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-950 font-bold mono text-[11px]">#1</span>
+                  <span class="text-[11px] text-zinc-400">座標・回転</span>
+                </div>
+                <button type="button" id="btnDeselectPart" class="text-[11px] text-zinc-400 hover:text-white transition">解除</button>
+              </div>
+
+              <div class="space-y-2">
+                <div>
+                  <label class="block text-[10px] text-zinc-400 font-medium mb-1" for="inspType">種類</label>
+                  <select id="inspType" class="w-full studio-input rounded-lg px-2.5 py-1.5 text-xs">
+                    <option value="PalletLightBrown">板 (Pallet · 10.2×10.2)</option>
+                    <option value="LadderLightBrown">ハシゴ (Ladder · 3.4×20.0)</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 font-medium mb-1" for="inspGroup">役割グループ</label>
+                    <select id="inspGroup" class="w-full studio-input rounded-lg px-2.5 py-1.5 text-xs">
+                      <option value="hull">本体</option>
+                      <option value="turret">砲塔（回転する頭）</option>
+                      <option value="barrel">砲身（上下する武器）</option>
+                      <option value="leg_a">脚A</option>
+                      <option value="leg_b">脚B</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400 font-medium mb-1" for="inspBone">動く部位（親）</label>
+                    <select id="inspBone" class="w-full studio-input rounded-lg px-2 py-1.5 text-xs mono">
+                      <option value="">(なし)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-zinc-400 font-medium">位置（左右・上下・前後）</span>
+                  <span class="text-[10px] text-zinc-500">X/Y/Zドラッグで微調整</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-scrub="inspPosX" data-step="0.25" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-rose-400 bg-white/[0.03] border-r border-white/[0.06]">X</span>
+                    <input type="number" step="0.5" id="inspPosX" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-scrub="inspPosY" data-step="0.25" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-emerald-400 bg-white/[0.03] border-r border-white/[0.06]">Y</span>
+                    <input type="number" step="0.5" id="inspPosY" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-scrub="inspPosZ" data-step="0.25" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-sky-400 bg-white/[0.03] border-r border-white/[0.06]">Z</span>
+                    <input type="number" step="0.5" id="inspPosZ" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-zinc-400 font-medium">角度 (deg)</span>
+                  <button type="button" id="btnRotReset" class="text-[10px] text-zinc-400 hover:text-white transition">0°戻す</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-scrub="inspRotX" data-step="2" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-rose-400 bg-white/[0.03] border-r border-white/[0.06]">X</span>
+                    <input type="number" step="5" id="inspRotX" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-scrub="inspRotY" data-step="2" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-emerald-400 bg-white/[0.03] border-r border-white/[0.06]">Y</span>
+                    <input type="number" step="5" id="inspRotY" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-scrub="inspRotZ" data-step="2" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-sky-400 bg-white/[0.03] border-r border-white/[0.06]">Z</span>
+                    <input type="number" step="5" id="inspRotZ" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                <button type="button" id="btnRotX90" class="py-1 px-2 rounded-lg btn-ghost text-[10px] font-medium">X +90°</button>
+                <button type="button" id="btnRotY90" class="py-1 px-2 rounded-lg btn-ghost text-[10px] font-medium">Y +90°</button>
+                <button type="button" id="btnRotZ90" class="py-1 px-2 rounded-lg btn-ghost text-[10px] font-medium">Z +90°</button>
+              </div>
+            </div>
+
+            
+            <div id="boneInspectorFields" class="hidden studio-card rounded-xl p-3 space-y-3 text-xs border border-sky-400/30">
+              <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold mono text-[10px] shrink-0">BONE</span>
+                  <span id="selectedBoneLabel" class="font-bold text-white mono text-xs truncate">torso</span>
+                </div>
+                <button type="button" id="btnDeselectBone" class="text-[11px] text-zinc-400 hover:text-white transition shrink-0">解除</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="rounded-lg bg-[#08090c] border border-white/[0.06] px-2.5 py-1.5">
+                  <div class="text-[10px] text-zinc-500">親ボーン</div>
+                  <div id="boneParentReadout" class="mono text-zinc-200 truncate">(ルート)</div>
+                </div>
+                <div class="rounded-lg bg-[#08090c] border border-white/[0.06] px-2.5 py-1.5">
+                  <div class="text-[10px] text-zinc-500">所属パーツ</div>
+                  <div id="boneChildCountReadout" class="mono text-zinc-200">0 個</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-zinc-400 font-medium">関節ピボット位置 (studs)</span>
+                  <span class="text-[10px] text-zinc-500">X/Y/Zドラッグ対応</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-bonescrub="bonePosX" data-step="0.25" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-rose-400 bg-white/[0.03] border-r border-white/[0.06]">X</span>
+                    <input type="number" step="0.5" id="bonePosX" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-bonescrub="bonePosY" data-step="0.25" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-emerald-400 bg-white/[0.03] border-r border-white/[0.06]">Y</span>
+                    <input type="number" step="0.5" id="bonePosY" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-bonescrub="bonePosZ" data-step="0.25" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-sky-400 bg-white/[0.03] border-r border-white/[0.06]">Z</span>
+                    <input type="number" step="0.5" id="bonePosZ" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-zinc-400 font-medium">基準角度 (deg)</span>
+                  <button type="button" id="btnBoneRotReset" class="text-[10px] text-zinc-400 hover:text-white transition">0°戻す</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-bonescrub="boneRotX" data-step="2" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-rose-400 bg-white/[0.03] border-r border-white/[0.06]">X</span>
+                    <input type="number" step="5" id="boneRotX" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-bonescrub="boneRotY" data-step="2" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-emerald-400 bg-white/[0.03] border-r border-white/[0.06]">Y</span>
+                    <input type="number" step="5" id="boneRotY" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                  <div class="flex items-center studio-input rounded-lg overflow-hidden">
+                    <span data-bonescrub="boneRotZ" data-step="2" class="scrub-label px-2 py-1.5 text-[10px] font-bold text-sky-400 bg-white/[0.03] border-r border-white/[0.06]">Z</span>
+                    <input type="number" step="5" id="boneRotZ" class="cad-num w-full bg-transparent px-1.5 py-1.5 mono text-xs text-right text-white focus:outline-none select-text" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-white/[0.06] space-y-2">
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="text-[11px] font-medium text-zinc-200">カメラ照準追従 (aim)</span>
+                  <div>
+                    <input type="checkbox" id="boneAimToggle" class="sr-only" />
+                    <div class="switch-track"><div class="switch-thumb"></div></div>
+                  </div>
+                </label>
+                <div id="boneAimFields" class="hidden grid grid-cols-2 gap-2 pt-0.5">
+                  <label class="block">
+                    <span class="block text-[10px] text-zinc-400 mb-0.5">左右追従 (yawWeight)</span>
+                    <input type="number" step="0.05" min="-2" max="2" id="boneAimYawW" class="cad-num w-full studio-input rounded-lg px-2 py-1 mono text-xs text-right text-white select-text" />
+                  </label>
+                  <label class="block">
+                    <span class="block text-[10px] text-zinc-400 mb-0.5">上下追従 (pitchWeight)</span>
+                    <input type="number" step="0.05" min="-2" max="2" id="boneAimPitchW" class="cad-num w-full studio-input rounded-lg px-2 py-1 mono text-xs text-right text-white select-text" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-px bg-white/[0.06]"></div>
+
+          
+          <div class="space-y-2.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">全体位置を整える</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnAutoGround" class="py-2 px-2.5 rounded-xl btn-ghost text-[11px] font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-zinc-300"></i>
+                <span>地面に接地</span>
+              </button>
+              <button type="button" id="btnCenterXZ" class="py-2 px-2.5 rounded-xl btn-ghost text-[11px] font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="align-center-vertical" class="w-3.5 h-3.5 text-zinc-300"></i>
+                <span>中心揃え</span>
+              </button>
+            </div>
+
+            <details class="studio-details studio-card rounded-xl p-2.5">
+              <summary class="flex items-center justify-between text-[11px] font-semibold text-zinc-400 hover:text-zinc-200">
+                <span>詳細・倍率キャリブレーション</span>
+                <i data-lucide="chevron-down" class="details-chevron w-3.5 h-3.5"></i>
+              </summary>
+              <div class="pt-2.5 space-y-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="btnScale51" class="py-1.5 px-2 rounded-lg btn-ghost text-[10px] text-zinc-300" title="板=2.0想定の座標を実寸10.2へ拡大">×5.1倍</button>
+                  <button type="button" id="btnScale102" class="py-1.5 px-2 rounded-lg btn-ghost text-[10px] text-zinc-300" title="1単位=板1枚分の座標を実寸へ拡大">×10.2倍</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <label class="flex items-center justify-between gap-1 text-zinc-400">
+                    <span>板幅</span>
+                    <input type="number" id="previewPalletW" value="10.2" step="0.2" min="1" max="30" class="w-14 studio-input rounded-md px-1.5 py-1 mono text-right text-zinc-200 text-[11px] select-text" />
+                  </label>
+                  <label class="flex items-center justify-between gap-1 text-zinc-400">
+                    <span>梯長</span>
+                    <input type="number" id="previewLadderL" value="20.0" step="0.5" min="2" max="50" class="w-14 studio-input rounded-md px-1.5 py-1 mono text-right text-zinc-200 text-[11px] select-text" />
+                  </label>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        
+        <div id="rtab-json" class="rtab-panel hidden flex-1 flex-col p-3.5 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 shrink-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">モデル JSON</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" id="btnApplyJson" class="h-6 px-2.5 rounded-md btn-primary text-[10px]">反映</button>
+              <button type="button" id="btnFormatJson" class="h-6 px-2 rounded-md btn-ghost text-[10px]">整形</button>
+              <button type="button" id="btnCopyJson" class="h-6 px-2 rounded-md btn-ghost text-[10px]">コピー</button>
+              <button type="button" id="btnDownloadJson" class="h-6 px-2 rounded-md btn-ghost text-[10px]">保存</button>
+              <button type="button" id="btnUploadJson" class="h-6 px-2 rounded-md btn-ghost text-[10px]">読込</button>
+              <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" class="hidden" />
+            </div>
+          </div>
+
+          <p class="text-[11px] text-zinc-400 mb-2 shrink-0">
+            AIの返答をそのまま貼付OK（説明文やコード枠からJSONを自動抽出）
+          </p>
+
+          <textarea id="jsonInput" spellcheck="false" class="w-full flex-1 min-h-[260px] studio-input rounded-xl p-3 mono text-[11px] text-zinc-200 leading-relaxed resize-none select-text"></textarea>
+
+          <div id="jsonStatusBox" class="mt-2.5 text-[11px] px-3 py-2 rounded-xl studio-card text-zinc-300 shrink-0 truncate">
+            Ctrl+V で自動反映
+          </div>
+          <button type="button" id="btnCopyJsonErrorPrompt" class="hidden mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200 hover:bg-rose-500/25 text-[11px] font-semibold transition flex items-center justify-center gap-1.5 shrink-0">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>このJSONエラーのAI修正プロンプトをコピー</span>
+          </button>
+        </div>
+
+        
+        <div id="rtab-quality" class="rtab-panel hidden flex-1 overflow-y-auto p-3.5 space-y-3">
+          <div class="studio-card rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">自動品質チェック</span>
+              <span id="qualityScoreBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono">100 / 100</span>
+            </div>
+
+            <p class="text-[11px] text-zinc-400">突き抜け・地面貫通・浮遊・回転軸ミスを自動チェック</p>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnToggleQualityBoxes" class="py-1.5 px-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-200 text-[11px] font-semibold transition">
+                警告枠 ON
+              </button>
+              <button type="button" id="btnCopyQualityPrompt" class="py-1.5 px-2.5 rounded-lg btn-ghost text-[11px] font-semibold flex items-center justify-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                <span>AI修正プロンプト</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block px-0.5">検出リスト（クリックで選択）</span>
+            <div id="qualityIssuesList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    
+    
+    
+    <section id="tab-script" class="tab-panel hidden flex-1 lg:h-full flex-col lg:flex-row lg:overflow-hidden">
+      <aside class="w-full lg:w-[310px] xl:w-[360px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.07] studio-panel lg:h-full overflow-y-auto p-4 space-y-3.5">
+        
+        <div class="studio-card rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="package-check" class="w-3.5 h-3.5 text-zinc-300"></i>
+              <span>必要パーツ数</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[10px] font-bold text-sky-300">ToyBox 制御エンジン</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-lg bg-[#08090c] border border-white/[0.06] p-2.5">
+              <div class="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                <span class="w-2 h-2 rounded-[2px] bg-[#dfb982]"></span>
+                <span>板 (Pallet)</span>
+              </div>
+              <div class="text-xl font-extrabold text-white mono mt-0.5"><span id="reqCardPallet">0</span> <span class="text-xs font-normal text-zinc-400">枚</span></div>
+            </div>
+            <div class="rounded-lg bg-[#08090c] border border-white/[0.06] p-2.5">
+              <div class="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                <span class="w-2 h-2 rounded-[2px] bg-[#7dd3fc]"></span>
+                <span>ハシゴ (Ladder)</span>
+              </div>
+              <div class="text-xl font-extrabold text-white mono mt-0.5"><span id="reqCardLadder">0</span> <span class="text-xs font-normal text-zinc-400">個</span></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400 bg-white/[0.02] rounded-lg px-2.5 py-1.5 border border-white/[0.05]">
+            <span>① コードを実行</span>
+            <span class="text-zinc-600">→</span>
+            <span>② 組み立てON(自動取得/補充)</span>
+            <span class="text-zinc-600">→</span>
+            <span class="text-zinc-200 font-semibold">③ Tで操縦</span>
+          </div>
+        </div>
+
+        
+        <div class="studio-card rounded-xl p-3.5 space-y-3">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">基本設定（ここだけでOK）</span>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-300 mb-1" for="cfgTitle">モデル名</label>
+            <input type="text" id="cfgTitle" value="二足歩行メカ" class="w-full studio-input rounded-lg px-3 py-1.5 text-xs select-text" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-300 mb-1" for="cfgMode">動かし方</label>
+            <select id="cfgMode" class="w-full studio-input rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="vehicle" selected>操縦モード (WASD移動 · Tキーで乗降)</option>
+              <option value="static">設置モード (目の前に固定配置)</option>
+              <option value="follow">追従モード (自分の動きに付いてくる)</option>
+            </select>
+            <p id="modeHelpText" class="text-[11px] text-zinc-400 mt-1.5">Tキー/右上ボタンで操縦 · PC＆スマホ完全対応（フローティングスティック・360°カメラ・2本指ピンチ＆長押しズーム・正面リセット）</p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-300 mb-1" for="cfgMoveSpeed">移動スピード</label>
+            <input type="number" id="cfgMoveSpeed" value="36" min="10" max="400" step="2" class="w-full studio-input rounded-lg px-3 py-1.5 text-xs mono select-text" />
+          </div>
+        </div>
+
+        
+        <details class="studio-details studio-card rounded-xl p-3.5">
+          <summary class="flex items-center justify-between text-xs font-semibold text-zinc-300 hover:text-white">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="settings-2" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>詳細設定（パーツ制御・物理）</span>
+            </span>
+            <i data-lucide="chevron-down" class="details-chevron w-4 h-4 text-zinc-400"></i>
+          </summary>
+
+          <div class="pt-3.5 space-y-3 border-t border-white/[0.06] mt-3">
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1" for="cfgMotion">モーション方式</label>
+              <select id="cfgMotion" class="w-full studio-input rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="json" selected>JSONリグ自動 (ボーン・IK・基本可動)</option>
+                <option value="tank">戦車</option>
+                <option value="snake">蛇行</option>
+                <option value="spider">蜘蛛</option>
+                <option value="fighter">戦闘機 (3D飛行)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1" for="cfgGlobalKey">管理キー (多重起動防止)</label>
+              <input type="text" id="cfgGlobalKey" value="__ToyBoxCustom" class="w-full studio-input rounded-lg px-2.5 py-1.5 text-xs mono text-zinc-200 select-text" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgGrabType">取得方式 (Grab Type)</label>
+                <select id="cfgGrabType" class="w-full studio-input rounded-lg px-2 py-1 text-xs">
+                  <option value="Aura" selected>Aura (近接自動取得)</option>
+                  <option value="Grab">Grab (掴んで追加)</option>
+                  <option value="None">None (手動/一括のみ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgAutoSpawn">不足分SpawnToy補充</label>
+                <select id="cfgAutoSpawn" class="w-full studio-input rounded-lg px-2 py-1 text-xs">
+                  <option value="true" selected>ON (自動スポーン)</option>
+                  <option value="false">OFF (既存Toyのみ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgOwnInvOnly">取得対象インベントリ</label>
+                <select id="cfgOwnInvOnly" class="w-full studio-input rounded-lg px-2 py-1 text-xs">
+                  <option value="false" selected>全体 (自分+マップ+他)</option>
+                  <option value="true">自分のインベントリのみ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgToyCollisions">Toy当たり判定</label>
+                <select id="cfgToyCollisions" class="w-full studio-input rounded-lg px-2 py-1 text-xs">
+                  <option value="false" selected>OFF (標準/干渉防止)</option>
+                  <option value="true">ON (衝突有効)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgRadius">オーラ距離 (st)</label>
+                <input type="number" id="cfgRadius" value="31" min="5" max="120" step="1" class="w-full studio-input rounded-lg px-2 py-1 text-xs mono select-text" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgFollowSpeed">Alignレスポンス</label>
+                <input type="number" id="cfgFollowSpeed" value="55" min="10" max="200" step="5" class="w-full studio-input rounded-lg px-2 py-1 text-xs mono select-text" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgHeightOffset">高さ補正 (Y)</label>
+                <input type="number" id="cfgHeightOffset" value="0" step="0.5" class="w-full studio-input rounded-lg px-2 py-1 text-xs mono select-text" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-zinc-400 mb-1" for="cfgLadderYaw">ハシゴ軸補正</label>
+                <select id="cfgLadderYaw" class="w-full studio-input rounded-lg px-2 py-1 text-xs">
+                  <option value="90" selected>標準 (+90°)</option>
+                  <option value="-90">反転 (-90°)</option>
+                  <option value="0">なし (0°)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+      </aside>
+
+      
+      <div class="flex-1 flex flex-col bg-[#07080b] lg:h-full overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-white/[0.07] bg-[#0b0d12] flex flex-col gap-2 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.07] mono text-xs text-zinc-200">
+                <i data-lucide="file-code" class="w-3.5 h-3.5 text-zinc-400"></i>
+                <span id="luaFilenameBadge">toybox_model.lua</span>
+              </div>
+              <p id="scriptSummaryLine" class="text-xs text-zinc-400 truncate">板 0枚 + ハシゴ 0個</p>
+              <span id="luaStatsBadge" class="hidden sm:inline px-2 py-0.5 rounded bg-white/[0.04] text-[10px] text-zinc-400 mono">0 lines</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnDownloadLua" class="h-8 px-3 rounded-lg btn-ghost text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>.lua保存</span>
+              </button>
+              <button type="button" id="btnCopyScript" class="h-8 px-4 rounded-lg btn-primary text-xs flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Roblox用コードをコピー</span>
+              </button>
+            </div>
+          </div>
+          <div class="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-100 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="font-bold text-emerald-300">※ 下のコードは読まなくてOK！</span>
+            <span>① 右上の「Roblox用コードをコピー」→ ② Robloxで実行 → ③ 画面の「組み立てON」→ ④ PCは<b>Tキー</b>・スマホは右上ボタンで操縦！</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 text-[10px]">
+            <span class="text-zinc-500 mr-1">移動:</span>
+            <button type="button" data-luajump="-- 設定" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">設定</button>
+            <button type="button" data-luajump="local layout = {" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">座標</button>
+            <button type="button" data-luajump="local BONES =" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">ボーン・IK</button>
+            <button type="button" data-luajump="-- ToyBox パーツ制御エンジン" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">パーツ制御</button>
+            <button type="button" data-luajump="local function updateAssembly" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">Align物理</button>
+            <button type="button" data-luajump="-- 水平安定・角度固定WASD移動" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">操縦・カメラ</button>
+            <button type="button" data-luajump="local Window = UI:CreateWindow" class="lua-jump-btn px-2 py-0.5 rounded btn-ghost">UI</button>
+          </div>
+        </div>
+
+        <textarea id="luaOutput" readonly spellcheck="false" wrap="off" class="w-full flex-1 min-h-[480px] bg-[#07080b] p-4 sm:p-5 mono text-xs text-zinc-200 leading-relaxed resize-none focus:outline-none select-text whitespace-pre overflow-x-auto"></textarea>
+      </div>
+    </section>
+
+    
+    
+    
+    <section id="tab-prompt" class="tab-panel hidden flex-1 lg:h-full flex-col lg:flex-row lg:overflow-hidden">
+      <aside class="w-full lg:w-[320px] xl:w-[376px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.07] studio-panel lg:h-full overflow-y-auto p-4 space-y-3">
+        
+        <div class="grid grid-cols-2 gap-1 bg-[#07080b] p-1 rounded-xl border border-white/[0.08]">
+          <button type="button" id="prmModeNew" class="py-1.5 px-2.5 rounded-md text-xs font-semibold bg-white/15 text-white transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>新しく作る</span>
+          </button>
+          <button type="button" id="prmModeRemodel" class="py-1.5 px-2.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition flex items-center justify-center gap-1.5">
+            <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+            <span>今のをAI改造</span>
+          </button>
+        </div>
+
+        
+        <div id="prmNewPanel" class="studio-card rounded-xl p-3.5 space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-200 mb-1.5" for="prmMotif">作りたいもの</label>
+            <input type="text" id="prmMotif" value="二足歩行ブレードメカ" placeholder="例: 巨大ドラゴン、海賊船、ホバー戦車..." class="w-full studio-input rounded-lg px-3 py-2 text-xs select-text" />
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-motif="二足歩行ブレードメカ" class="motif-chip px-2 py-1 rounded-md btn-ghost text-[11px]">二足ロボ</button>
+            <button type="button" data-motif="翼が羽ばたくメカニカルドラゴン" class="motif-chip px-2 py-1 rounded-md btn-ghost text-[11px]">ドラゴン</button>
+            <button type="button" data-motif="重武装ホバー戦車" class="motif-chip px-2 py-1 rounded-md btn-ghost text-[11px]">ホバー戦車</button>
+            <button type="button" data-motif="大砲付き海賊船" class="motif-chip px-2 py-1 rounded-md btn-ghost text-[11px]">海賊船</button>
+            <button type="button" data-motif="プロペラ戦闘ヘリコプター" class="motif-chip px-2 py-1 rounded-md btn-ghost text-[11px]">戦闘ヘリ</button>
+            <button type="button" data-motif="展望デッキ付き秘密基地" class="motif-chip px-2 py-1 rounded-md btn-ghost text-[11px]">秘密基地</button>
+          </div>
+        </div>
+
+        
+        <div id="prmRemodelPanel" class="hidden studio-card rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.06]">
+            <span class="text-[11px] font-bold text-zinc-200">パーツ枠の残り</span>
+            <span id="remodelBudgetBadge" class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-sky-300 mono">現在 50個 · 推奨90まで +40 (最大120)</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-200 mb-1.5" for="prmRemodelReq">どう改造する？</label>
+            <textarea id="prmRemodelReq" rows="3" placeholder="例: 背中に大きな翼を追加して、移動に合わせて自然に羽ばたくようにして" class="w-full studio-input rounded-lg p-2.5 text-xs leading-relaxed resize-y select-text"></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-remodel="装甲の厚み・面取り・内部フレームなど立体ディテールを大幅に強化して" class="remodel-chip px-2 py-1 rounded-md btn-ghost text-[10px]">立体ディテール強化</button>
+            <button type="button" data-remodel="目標パーツ枠いっぱいまで多層装甲・リブ・細部パーツを追加して大型フル造形にして" data-set-density="max" class="remodel-chip px-2 py-1 rounded-md btn-ghost text-[10px]">大きく豪華にする</button>
+            <button type="button" data-remodel="脚部に2ボーンIK(ik)と段差接地(groundSnap)を導入して滑らかな歩行にして" class="remodel-chip px-2 py-1 rounded-md btn-ghost text-[10px]">滑らかに歩く脚にする</button>
+            <button type="button" data-remodel="頭部や砲塔にカメラ視点追従(aim)を追加して自然に動くようにして" class="remodel-chip px-2 py-1 rounded-md btn-ghost text-[10px]">頭・砲塔をカメラ向きに</button>
+            <button type="button" data-remodel="翼の羽ばたき(mirrorPhase:false)・プロペラ回転・尻尾の揺れ(spring/anim)など自然な基本可動を追加して" class="remodel-chip px-2 py-1 rounded-md btn-ghost text-[10px]">翼・尻尾を動かす</button>
+          </div>
+        </div>
+
+        
+        <div class="studio-card rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-zinc-200">目標パーツ数プラン</span>
+            <span class="text-[10px] text-amber-300/90 font-semibold">通常90以内推奨 · 最大120</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-density="compact" class="density-card rounded-lg p-2 text-center">
+              <div class="text-[11px] font-bold">軽量</div>
+              <div class="density-sub text-[10px] text-zinc-500 mono">25〜45個</div>
+            </button>
+            <button type="button" data-density="dense" class="density-card density-card-active rounded-lg p-2 text-center">
+              <div class="text-[11px] font-bold">標準 (推奨)</div>
+              <div class="density-sub text-[10px] text-zinc-500 mono">70〜90個</div>
+            </button>
+            <button type="button" data-density="max" class="density-card rounded-lg p-2 text-center">
+              <div class="text-[11px] font-bold">大型</div>
+              <div class="density-sub text-[10px] text-zinc-500 mono">95〜118個</div>
+            </button>
+          </div>
+          <select id="prmDensity" autocomplete="off" class="hidden">
+            <option value="dense" selected>dense</option>
+            <option value="compact">compact</option>
+            <option value="max">max</option>
+          </select>
+        </div>
+
+        
+        <div class="studio-card rounded-xl p-3 space-y-2.5">
+          <label class="flex items-center justify-between gap-2 cursor-pointer" title="参考画像や動画をAIに添付する時だけONにしてください">
+            <span class="text-xs font-medium text-zinc-200 truncate">添付画像・動画を参考にする</span>
+            <div>
+              <input type="checkbox" id="prmHasMedia" class="sr-only" />
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </label>
+
+          <div class="h-px bg-white/[0.06]"></div>
+
+          <label class="flex items-center justify-between gap-2 cursor-pointer" title="頭部・腰・砲塔などを360°カメラ照準へ自然に向かせます">
+            <span class="text-xs font-medium text-zinc-200 truncate">頭や砲塔をカメラの向きに動かす</span>
+            <div>
+              <input type="checkbox" id="prmUseGroups" checked class="sr-only" />
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </label>
+
+          <div class="h-px bg-white/[0.06]"></div>
+
+          <label id="prmUseExpandedToysRow" class="flex items-center justify-between gap-2 cursor-pointer" title="ONで全199種すべてを使用。OFFにすると使いたいTOYだけ個別に選べます">
+            <span class="text-xs font-medium text-emerald-200 truncate flex items-center gap-1.5">
+              <span>すべてのTOYを使う（全199種）</span>
+              <span id="prmUseExpandedToysBadge" class="hidden px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">先行限定</span>
+            </span>
+            <div>
+              <input type="checkbox" id="prmUseExpandedToys" checked class="sr-only" />
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </label>
+
+          <div id="prmSelectToysRow" class="hidden flex items-center justify-between gap-2 pl-2 pt-0.5">
+            <span id="prmSelectedToysSummary" class="text-[11px] text-zinc-400 truncate">対象: 板 + ハシゴ</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnResetPromptToys" class="hidden h-7 px-2 rounded-md btn-ghost text-[11px] text-zinc-400 hover:text-white">初期に戻す</button>
+              <button type="button" id="btnSelectPromptToys" class="h-7 px-2.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-[11px] font-semibold transition">使うTOYを選ぶ</button>
+            </div>
+          </div>
+
+          <div class="h-px bg-white/[0.06]"></div>
+
+          <label class="flex items-center justify-between gap-2 cursor-pointer" title="Q/E/Rキーで発動する殴り・斬撃・必殺技などのアクションアニメーション(states)もAIに作らせます">
+            <span class="text-xs font-medium text-zinc-200 truncate">攻撃・アクション技（Q/E/R等）を追加する</span>
+            <div>
+              <input type="checkbox" id="prmIncludeActions" class="sr-only" />
+              <div class="switch-track"><div class="switch-thumb"></div></div>
+            </div>
+          </label>
+
+          <div class="h-px bg-white/[0.06]"></div>
+
+          <details class="pt-0.5">
+            <summary class="text-[10px] text-zinc-500 cursor-pointer hover:text-zinc-300 select-none">上級者向けオプション</summary>
+            <label class="flex items-center justify-between gap-2 cursor-pointer mt-2" title="OFF（標準）でそのまま一発出力。ONにすると先に3Dアーティファクトで確認させます">
+              <span class="text-xs font-medium text-zinc-400 truncate">先に3Dアーティファクト確認（任意）</span>
+              <div>
+                <input type="checkbox" id="prmArtifactFirst" class="sr-only" />
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+              </div>
+            </label>
+          </details>
+        </div>
+
+        
+        <div class="space-y-2">
+          <button type="button" id="btnCopyPromptLeft" class="w-full py-2.5 px-4 rounded-xl btn-primary text-xs flex items-center justify-center gap-2">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>指示文をコピーしてAIへ送る</span>
+          </button>
+          <div class="rounded-lg bg-white/[0.03] border border-white/[0.07] p-2 space-y-1.5">
+            <div class="text-[10px] text-zinc-400 font-medium">コピーしたら下の好きなAIに貼り付けて送信！</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="h-7 rounded-md bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-zinc-200 flex items-center justify-center transition">ChatGPT ↗</a>
+              <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer" class="h-7 rounded-md bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-zinc-200 flex items-center justify-center transition">Claude ↗</a>
+              <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="h-7 rounded-md bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-semibold text-zinc-200 flex items-center justify-center transition">Gemini ↗</a>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400 px-1">
+            <span>① コピー</span>
+            <span class="text-zinc-600">→</span>
+            <span id="prmStep2Label">② AIに貼付して送信</span>
+            <span class="text-zinc-600">→</span>
+            <span class="text-sky-300 font-semibold">③ 「AIの返答を貼る」へ</span>
+          </div>
+        </div>
+      </aside>
+
+      
+      <div class="flex-1 flex flex-col bg-[#07080b] lg:h-full overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-white/[0.07] bg-[#0b0d12] flex flex-col gap-2 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="text-xs font-bold text-white mr-1">AIへの指示文（自動作成）</h3>
+              <span id="prmTagArtifact" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-semibold">そのまま送信OK</span>
+              <span id="prmTagBudget" class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[10px] font-semibold">推奨〜90 / 最大120</span>
+            </div>
+            <button type="button" id="btnCopyPrompt" class="h-8 px-3.5 rounded-lg btn-primary text-xs flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>コピー</span>
+            </button>
+          </div>
+          <div class="rounded-lg bg-sky-500/10 border border-sky-500/25 px-3 py-1.5 text-[11px] text-sky-100">
+            <span class="font-bold text-sky-300">※ 下の長い文章は読まなくてOK！</span>「コピー」を押して ChatGPT / Claude / Gemini に貼り付けて送信し、返ってきた文章を丸ごとコピーして上部の「AIの返答を貼る」に貼るだけで3Dモデルができます。
+          </div>
+        </div>
+
+        <textarea id="promptOutput" readonly spellcheck="false" class="w-full flex-1 min-h-[460px] bg-[#07080b] p-4 sm:p-5 mono text-xs text-zinc-200 leading-relaxed resize-none focus:outline-none select-text"></textarea>
+      </div>
+    </section>
+
+    
+    
+    
+    <section id="tab-docs" class="tab-panel hidden flex-1 lg:h-full overflow-y-auto p-4 sm:p-6">
+      <div class="max-w-4xl mx-auto space-y-4">
+        
+        <div class="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 text-sky-300"></i>
+              <span>基本の使い方（3ステップ）</span>
+            </h2>
+            <button type="button" id="btnCopySpecDoc" class="h-8 px-3 rounded-lg btn-primary text-xs flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>AI引き継ぎ仕様書をコピー</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-xl bg-[#08090c] border border-white/[0.06] p-3 space-y-1">
+              <div class="flex items-center gap-2 font-bold text-white"><span class="kbd-cap">1</span><span>AIに依頼</span></div>
+              <p class="text-[11px] text-zinc-400">作りたいものを入力→コピーして ChatGPT / Claude / Gemini に送るだけ</p>
+            </div>
+            <div class="rounded-xl bg-[#08090c] border border-white/[0.06] p-3 space-y-1">
+              <div class="flex items-center gap-2 font-bold text-white"><span class="kbd-cap">2</span><span>3Dで見る</span></div>
+              <p class="text-[11px] text-zinc-400"><strong class="text-zinc-200">AIの返答を貼る</strong>（または Ctrl+V）で読込→操縦テストや3D画面で微調整</p>
+            </div>
+            <div class="rounded-xl bg-[#08090c] border border-white/[0.06] p-3 space-y-1">
+              <div class="flex items-center gap-2 font-bold text-white"><span class="kbd-cap">3</span><span>Robloxで実行</span></div>
+              <p class="text-[11px] text-zinc-400"><strong class="text-zinc-200">Roblox用コピー</strong>→Robloxで実行→組み立てONで自動取得/補充→ <strong class="text-zinc-200">T</strong>（スマホは右上ボタン）で操縦</p>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="studio-card rounded-xl p-4 space-y-2">
+            <div class="font-bold text-white flex items-center gap-2"><span class="kbd-cap">01</span><span>パーツ実寸・個数ルール</span></div>
+            <ul class="space-y-1 text-[11px] text-zinc-300">
+              <li class="flex justify-between gap-2"><span class="text-zinc-400">板 (PalletLightBrown)</span><span class="mono">10.2 × 0.58 × 10.2 st</span></li>
+              <li class="flex justify-between gap-2"><span class="text-zinc-400">梯子 (LadderLightBrown)</span><span class="mono">3.4 × 0.68 × 20.0 st</span></li>
+              <li class="flex justify-between gap-2"><span class="text-zinc-400">推奨 / 最大パーツ数</span><span class="mono text-amber-300">推奨 〜90個 / 最大 120個</span></li>
+              <li class="flex justify-between gap-2"><span class="text-zinc-400">色・サイズ変更</span><span class="text-rose-300 font-semibold">不可（実機固定木目）</span></li>
+            </ul>
+          </div>
+
+          <div class="studio-card rounded-xl p-4 space-y-2">
+            <div class="font-bold text-white flex items-center gap-2"><span class="kbd-cap">02</span><span>Roblox実機操作（PC・スマホ完全対応）</span></div>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] text-zinc-300">
+              <div class="flex items-center gap-1.5"><span class="kbd-cap">T / 操縦</span><span>操縦 ON/OFF（移動可）</span></div>
+              <div class="flex items-center gap-1.5"><span class="kbd-cap">WASD / 左棒</span><span>水平移動（スマホ広域追従）</span></div>
+              <div class="flex items-center gap-1.5"><span class="kbd-cap">ドラッグ / V</span><span>360°視点・正面リセット</span></div>
+              <div class="flex items-center gap-1.5"><span class="kbd-cap">ピンチ / ±</span><span>距離ズーム（長押し連続）</span></div>
+              <div class="flex items-center gap-1.5"><span class="kbd-cap">E・Q / Space</span><span>飛行昇降・ジャンプ</span></div>
+              <div class="flex items-center gap-1.5"><span class="kbd-cap">R / メニュー</span><span>降車・メニュー開閉</span></div>
+            </div>
+          </div>
+
+          <div class="studio-card rounded-xl p-4 space-y-2">
+            <div class="font-bold text-white flex items-center gap-2"><span class="kbd-cap">03</span><span>JSONで使える関節・基本可動リグ</span></div>
+            <div class="flex flex-wrap gap-1.5 text-[10px]">
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">親子ボーン階層</span>
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">2ボーンIK＆段差接地</span>
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">多軸カメラ照準(aim)</span>
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">呼吸・羽ばたき・回転アニメ</span>
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">ギア/ピストン拘束</span>
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">関節回転バネ(spring)</span>
+              <span class="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200">左右対称/配列マクロ</span>
+            </div>
+          </div>
+
+          <div class="studio-card rounded-xl p-4 space-y-2">
+            <div class="font-bold text-white flex items-center gap-2"><span class="kbd-cap">04</span><span>パーツ所有権・物理制御エンジン</span></div>
+            <ul class="space-y-1 text-[11px] text-zinc-300">
+              <li>・<span class="mono text-zinc-200">SpawnedInToys / PlotItems / マップ内フォルダ</span> 追跡 ＋ <span class="mono text-zinc-200">SpawnToy</span> 自動補充</li>
+              <li>・<span class="mono text-zinc-200">PartOwner</span> 判定 ＋ 31st近接 所有権自動取得 ＋ 解放制御</li>
+              <li>・<span class="mono text-zinc-200">AlignPosition / AlignOrientation</span> 追従 ＋ <span class="mono text-zinc-200">Aura / Grab</span> ライブ取得</li>
+            </ul>
+          </div>
+        </div>
+
+        
+        <details class="studio-details studio-card rounded-xl p-3.5">
+          <summary class="flex items-center justify-between text-xs font-semibold text-zinc-300 hover:text-white">
+            <span>技術仕様テキストを表示</span>
+            <i data-lucide="chevron-down" class="details-chevron w-4 h-4 text-zinc-400"></i>
+          </summary>
+          <textarea id="specDocTextarea" readonly spellcheck="false" class="w-full h-56 mt-3 studio-input rounded-xl p-3 mono text-[11px] text-zinc-300 leading-relaxed resize-y select-text"></textarea>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  
+  <div id="quickGuideModal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-xl studio-card rounded-2xl border border-white/15 bg-[#0d0f14] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">はじめての TOYBOX STUDIO（かんたん3ステップ）</h3>
+            <p class="text-[11px] text-zinc-400">プログラミング知識ゼロでも、2分でオリジナルTOYが動きます！</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseGuide" class="w-7 h-7 rounded-lg btn-ghost flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="rounded-xl bg-[#08090c] border border-sky-500/25 p-3 space-y-1.5">
+          <div class="flex items-center gap-1.5 font-bold text-sky-300"><span class="kbd-cap">1</span><span>AIに頼む</span></div>
+          <p class="text-[11px] text-zinc-300 leading-relaxed">作りたいもの（例：ドラゴン、ロボ）を入れてコピー → <b>ChatGPT / Claude / Gemini</b> に貼って送信！</p>
+        </div>
+        <div class="rounded-xl bg-[#08090c] border border-white/[0.1] p-3 space-y-1.5">
+          <div class="flex items-center gap-1.5 font-bold text-white"><span class="kbd-cap">2</span><span>AIの返答を貼る</span></div>
+          <p class="text-[11px] text-zinc-300 leading-relaxed">AIの返答を丸ごとコピーして、上の<b>「AIの返答を貼る」</b>へ！自動で3Dモデルが表示されます。</p>
+        </div>
+        <div class="rounded-xl bg-[#08090c] border border-emerald-500/25 p-3 space-y-1.5">
+          <div class="flex items-center gap-1.5 font-bold text-emerald-300"><span class="kbd-cap">3</span><span>Robloxで動かす</span></div>
+          <p class="text-[11px] text-zinc-300 leading-relaxed">右上の<b>「Roblox用コピー」</b>を押して実行！画面の組み立てON → PCは<b>Tキー</b>、スマホは右上ボタンで操縦！</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-white/[0.03] border border-white/[0.07] p-3 space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">まずはどちらから始めますか？</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="btnGuideGoPrompt" class="py-2.5 px-3.5 rounded-xl btn-primary text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+            <span>① AIに好きなものを作ってもらう</span>
+          </button>
+          <button type="button" id="btnGuideGoScript" class="py-2.5 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>② 今すぐ見本をRobloxで遊ぶ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <label class="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
+          <input type="checkbox" id="chkHideGuideOnBoot" checked class="rounded border-white/20 bg-white/5" />
+          <span>次回から自動で開かない（上部の「使い方」からいつでも開けます）</span>
+        </label>
+        <button type="button" id="btnCloseGuideFooter" class="h-8 px-3 rounded-lg btn-ghost text-xs">このまま3D画面を見る</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="quickPasteModal" class="hidden fixed inset-0 z-[96] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg studio-card rounded-2xl border border-white/15 bg-[#0d0f14] p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clipboard-paste" class="w-4 h-4 text-sky-300"></i>
+          <h3 class="text-sm font-bold text-white">AIの返答をここに貼り付け</h3>
+        </div>
+        <button type="button" id="btnCloseQuickPaste" class="w-7 h-7 rounded-lg btn-ghost flex items-center justify-center text-zinc-400 hover:text-white">×</button>
+      </div>
+      <p class="text-[11px] text-zinc-300 leading-relaxed">
+        ChatGPT・Claude・Gemini の返答を<b>そのまま丸ごと</b>下の枠に貼り付けてください（前後に日本語の説明文が混ざっていても自動で読み取ります）。
+      </p>
+      <textarea id="quickPasteTextarea" rows="7" placeholder="ここに AI の返答を貼り付け (Ctrl+V / 長押しペースト)..." class="w-full studio-input rounded-xl p-3 mono text-xs text-zinc-100 leading-relaxed resize-y select-text"></textarea>
+      <p class="text-[10px] text-zinc-400">※ うまく読み込めない時は、AIに「最後まで途切れず出力して」と頼んで再度コピーしてください。</p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelQuickPaste" class="h-8 px-3 rounded-lg btn-ghost text-xs">キャンセル</button>
+        <button type="button" id="btnApplyQuickPaste" class="h-8 px-4 rounded-lg btn-primary text-xs font-bold">3Dに反映する</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="authGateOverlay" class="fixed inset-0 z-[100] bg-[#0a0b0e]/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-[400px] my-auto rounded-xl bg-[#14161a] border border-white/[0.1] shadow-2xl shadow-black/70 overflow-hidden">
+      
+      <div class="px-6 pt-6 pb-4 text-center border-b border-white/[0.07]">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full overflow-hidden ring-1 ring-white/20 mb-3">
+          <img src="/icon.png" alt="TOYBOX STUDIO" class="w-full h-full object-cover" />
+        </div>
+        <h1 class="text-base font-bold text-zinc-100 tracking-tight">TOYBOX STUDIO</h1>
+        <p class="text-[11px] text-zinc-400 mt-1">アカウントでログインして開始</p>
+      </div>
+
+      
+      <div id="authGateLoading" class="px-6 py-10 text-center space-y-3">
+        <div class="w-6 h-6 mx-auto rounded-full border-2 border-white/15 border-t-zinc-200 animate-spin"></div>
+        <div class="text-xs text-zinc-400">ログイン状態を確認中...</div>
+      </div>
+
+      
+      <div id="authGateBody" class="hidden px-6 py-5 space-y-4">
+        
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#0d0e11] border border-white/[0.08]">
+          <button type="button" id="authTabLogin" class="py-1.5 rounded-md text-xs font-semibold transition bg-white/15 text-white">
+            ログイン
+          </button>
+          <button type="button" id="authTabRegister" class="py-1.5 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white">
+            アカウント作成
+          </button>
+        </div>
+
+        
+        <div>
+          <button type="button" id="btnAuthGoogle" class="w-full h-10 px-4 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-semibold text-xs flex items-center justify-center gap-2.5 transition shadow-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.29v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z"/>
+              <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1C6.23 6.88 8.88 4.77 12 4.77z"/>
+            </svg>
+            <span id="btnAuthGoogleLabel">Googleアカウントで続行</span>
+          </button>
+          <p id="authGoogleHint" class="hidden text-[10px] text-amber-300/90 mt-1.5 text-center"></p>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-[10px] text-zinc-500">
+          <div class="h-px flex-1 bg-white/[0.08]"></div>
+          <span>または メール・電話番号で続行</span>
+          <div class="h-px flex-1 bg-white/[0.08]"></div>
+        </div>
+
+        
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="authMethodEmail" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition bg-sky-500/15 border-sky-400/40 text-sky-200 flex items-center justify-center gap-1.5">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <span>メール / Gmail</span>
+          </button>
+          <button type="button" id="authMethodPhone" class="py-1.5 px-2 rounded-lg text-[11px] font-medium border transition bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-zinc-200 flex items-center justify-center gap-1.5">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            <span>電話番号</span>
+          </button>
+        </div>
+
+        
+        <div id="authErrorBox" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-[11px] text-rose-200 leading-relaxed"></div>
+
+        
+        <form id="authForm" class="space-y-3" novalidate>
+          <div id="authDisplayNameRow" class="hidden space-y-1">
+            <label for="authDisplayName" class="block text-[11px] font-medium text-zinc-300">ニックネーム（任意）</label>
+            <input id="authDisplayName" type="text" maxlength="40" autocomplete="nickname" placeholder="例: ToyMaker" class="w-full h-9 px-3 rounded-lg bg-[#07080d] border border-white/[0.1] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/60" />
+          </div>
+
+          <div class="space-y-1">
+            <label id="authIdentifierLabel" for="authIdentifier" class="block text-[11px] font-medium text-zinc-300">メールアドレス（Gmail等）</label>
+            <input id="authIdentifier" type="email" autocomplete="username" placeholder="example@gmail.com" class="w-full h-9 px-3 rounded-lg bg-[#07080d] border border-white/[0.1] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/60" required />
+          </div>
+
+          <div class="space-y-1">
+            <label for="authPassword" class="block text-[11px] font-medium text-zinc-300">パスワード（8文字以上）</label>
+            <input id="authPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="8文字以上のパスワード" class="w-full h-9 px-3 rounded-lg bg-[#07080d] border border-white/[0.1] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/60" required />
+          </div>
+
+          <div id="authPasswordConfirmRow" class="hidden space-y-1">
+            <label for="authPasswordConfirm" class="block text-[11px] font-medium text-zinc-300">パスワード（確認）</label>
+            <input id="authPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="もう一度パスワードを入力" class="w-full h-9 px-3 rounded-lg bg-[#07080d] border border-white/[0.1] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400/60" />
+          </div>
+
+          <button type="submit" id="btnAuthSubmit" class="w-full h-10 rounded-xl btn-primary text-xs font-bold flex items-center justify-center gap-2 mt-1">
+            <span id="btnAuthSubmitText">ログイン</span>
+          </button>
+        </form>
+      </div>
+
+      
+      <div id="licenseGateBody" class="hidden px-6 py-5 space-y-4">
+        <div class="rounded-lg bg-white/[0.03] border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] text-zinc-500">ログイン中</div>
+            <div id="licenseGateUserLabel" class="text-xs font-semibold text-zinc-200 truncate">ユーザー</div>
+          </div>
+          <button type="button" id="btnLicenseGateLogout" class="px-2 py-1 rounded-md btn-ghost text-[10px] text-zinc-400 hover:text-rose-300 shrink-0">ログアウト</button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-xs font-bold text-zinc-100 flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-zinc-300"></i>
+            <span>アクセスキーを入力</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-relaxed">管理者から発行されたアクセスキーを1度認証すると、このアカウントで継続して利用できます。</p>
+        </div>
+
+        <div id="licenseErrorBox" class="hidden rounded-lg bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-[11px] text-rose-200 leading-relaxed"></div>
+
+        <form id="licenseForm" class="space-y-3" novalidate>
+          <input id="licenseKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="例: TBX-XXXX-XXXX-XXXX-XXXX" class="w-full h-10 px-3 rounded-lg studio-input text-xs mono uppercase tracking-wider" required />
+          <button type="submit" id="btnLicenseSubmit" class="w-full h-10 rounded-lg btn-primary text-xs font-bold flex items-center justify-center gap-2">
+            <span id="btnLicenseSubmitText">キーを認証して開始</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="adminKeysModal" class="hidden fixed inset-0 z-[105] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-[640px] my-auto rounded-xl bg-[#14161a] border border-white/[0.12] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i>
+          <h2 class="text-sm font-bold text-white">アクセスキー管理（管理者専用）</h2>
+        </div>
+        <button type="button" id="btnCloseAdminKeys" class="w-7 h-7 rounded-md btn-ghost flex items-center justify-center text-zinc-400 hover:text-white">×</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        
+        <form id="adminCreateKeyForm" class="studio-card rounded-lg p-3.5 space-y-3">
+          <div class="text-[11px] font-bold text-zinc-200">新しいアクセスキーを発行</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label for="adminKeyNote" class="block text-[10px] text-zinc-400 mb-1">メモ（誰用か・任意）</label>
+              <input id="adminKeyNote" type="text" maxlength="80" placeholder="例: 〇〇さん用" class="w-full h-8 px-2.5 rounded-md studio-input text-xs" />
+            </div>
+            <div>
+              <label for="adminKeyMaxUses" class="block text-[10px] text-zinc-400 mb-1">使用上限人数（0 = 無制限）</label>
+              <div class="flex items-center gap-1">
+                <input id="adminKeyMaxUses" type="number" min="0" max="1000000" value="0" class="w-full h-8 px-2.5 rounded-md studio-input text-xs mono" />
+                <button type="button" id="btnAdminKeyUnlimited" class="h-8 px-2 rounded-md btn-ghost text-[10px] text-zinc-300 hover:text-white shrink-0" title="無制限(0)にする">∞</button>
+              </div>
+            </div>
+            <div>
+              <label for="adminKeyExpires" class="block text-[10px] text-zinc-400 mb-1">有効期限</label>
+              <select id="adminKeyExpires" class="w-full h-8 px-2 rounded-md studio-input text-xs">
+                <option value="0" selected>無期限</option>
+                <option value="7">7日間</option>
+                <option value="30">30日間</option>
+                <option value="90">90日間</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="adminKeyCustom" type="text" maxlength="64" value="1129" placeholder="カスタム文字列（空欄ならランダム自動生成）" class="flex-1 h-8 px-2.5 rounded-md studio-input text-xs mono" />
+            <button type="submit" id="btnAdminCreateKey" class="h-8 px-4 rounded-md btn-primary text-xs font-bold shrink-0">キーを発行</button>
+          </div>
+        </form>
+
+        
+        <div id="adminNewKeyBanner" class="hidden rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] text-emerald-300 font-semibold">新しいキーを発行しました</div>
+            <div id="adminNewKeyCode" class="text-sm font-bold text-white mono break-all select-text mt-0.5"></div>
+          </div>
+          <button type="button" id="btnCopyNewAdminKey" class="h-8 px-3 rounded-md btn-primary text-xs shrink-0">コピー</button>
+        </div>
+
+        
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-zinc-300">発行済みキー一覧</span>
+            <button type="button" id="btnRefreshAdminKeys" class="h-6 px-2 rounded-md btn-ghost text-[10px]">更新</button>
+          </div>
+          <div id="adminKeysList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="adminToysModal" class="hidden fixed inset-0 z-[105] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl max-h-[90dvh] rounded-xl bg-[#111318] border border-white/[0.12] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="eye" class="w-4 h-4 text-amber-300"></i>
+          <h2 class="text-sm font-bold text-white">ユーザー制作TOY一覧（管理者専用）</h2>
+          <span id="adminToysCount" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-zinc-300 mono">0件</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnRefreshAdminToys" class="h-7 px-2.5 rounded-md btn-ghost text-[11px]">更新</button>
+          <button type="button" id="btnCloseAdminToys" class="w-7 h-7 rounded-md btn-ghost flex items-center justify-center text-zinc-400 hover:text-white">×</button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="adminToysSearch" type="text" placeholder="モデル名・作成者名・メールで検索..." class="flex-1 h-8 px-3 rounded-md studio-input text-xs" />
+          <div class="flex items-center gap-1 bg-[#07080b] p-0.5 rounded-lg border border-white/[0.08] shrink-0">
+            <button type="button" data-admintoy-filter="all" class="admintoy-filter-btn px-2.5 py-1 rounded-md text-[11px] font-bold bg-white/15 text-white">すべて</button>
+            <button type="button" data-admintoy-filter="library" class="admintoy-filter-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white">個人保存庫</button>
+            <button type="button" data-admintoy-filter="collab" class="admintoy-filter-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white">共同</button>
+          </div>
+        </div>
+        <div id="adminToysList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="userSwitchKeyModal" class="hidden fixed inset-0 z-[105] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-xl bg-[#111318] border border-white/[0.12] shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-zinc-200"></i>
+          <h2 class="text-sm font-bold text-white">アクセスキーの追加・変更</h2>
+        </div>
+        <button type="button" id="btnCloseSwitchKey" class="w-7 h-7 rounded-md btn-ghost flex items-center justify-center text-zinc-400 hover:text-white">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="rounded-lg bg-white/[0.03] border border-white/[0.08] p-3 space-y-1">
+          <div class="text-[10px] text-zinc-400">現在の利用状態</div>
+          <div id="switchKeyCurrentInfo" class="text-xs font-semibold text-zinc-200 mono break-all">認証済み</div>
+        </div>
+        <form id="switchKeyForm" class="space-y-3">
+          <div>
+            <label for="switchKeyInput" class="block text-[11px] font-medium text-zinc-300 mb-1">新しいアクセスキー</label>
+            <input id="switchKeyInput" type="text" maxlength="64" autocomplete="off" placeholder="例: TBX-XXXX-XXXX-XXXX-XXXX" class="w-full h-9 px-3 rounded-lg studio-input text-xs mono uppercase" />
+            <p class="text-[10px] text-zinc-500 mt-1">※ 別の有効なキーを入力すると、現在の残り利用期間に追加されます（無期限の場合はそのまま維持され、短くなることはありません）。</p>
+          </div>
+          <div id="switchKeyError" class="hidden rounded-lg bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-[11px] text-rose-200"></div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" id="btnCancelSwitchKey" class="h-8 px-3 rounded-lg btn-ghost text-xs text-zinc-300">キャンセル</button>
+            <button type="submit" id="btnSwitchKeySubmit" class="h-8 px-4 rounded-lg btn-primary text-xs font-bold">このキーに変更</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="releaseStatusModal" class="hidden fixed inset-0 z-[106] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-xl bg-[#111318] border border-white/[0.12] shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+          <h2 class="text-sm font-bold text-white">アップデート配信・先行アクセス状況</h2>
+          <span id="releaseModalVersionBadge" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-bold text-zinc-200 mono">v2.5</span>
+        </div>
+        <button type="button" id="btnCloseReleaseModal" class="w-7 h-7 rounded-md btn-ghost flex items-center justify-center text-zinc-400 hover:text-white">×</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[82dvh] overflow-y-auto">
+        <div id="releaseAccessBanner" class="rounded-lg border p-3.5 space-y-1.5">
+          <div id="releaseAccessTitle" class="text-xs font-bold"></div>
+          <div id="releaseAccessDesc" class="text-[11px] leading-relaxed"></div>
+        </div>
+
+        <div class="rounded-lg bg-white/[0.03] border border-white/[0.08] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">最新アップデート内容</span>
+            <span id="releaseDatesText" class="text-[10px] text-zinc-400 mono"></span>
+          </div>
+          <div id="releaseInfoTitle" class="text-xs font-bold text-white"></div>
+          <p id="releaseInfoNotes" class="text-[11px] text-zinc-300 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+
+        <div id="releaseUpgradeCtaRow" class="hidden flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/25 p-3">
+          <div class="text-[11px] text-amber-200">
+            期限無制限キーをお持ちの場合は、今すぐ先行アップデートを有効化できます。
+          </div>
+          <button type="button" id="btnReleaseOpenSwitchKey" class="h-7 px-3 rounded-md bg-amber-400 text-zinc-950 text-[11px] font-bold hover:bg-amber-300 shrink-0">
+            キー入力
+          </button>
+        </div>
+
+        
+        <div id="adminReleasePanel" class="hidden pt-3 border-t border-white/[0.08] space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-300">管理者：アップデート先行公開コントロール</span>
+            <span class="text-[10px] text-zinc-400">公開後 7日間は管理者・無制限キー限定</span>
+          </div>
+          <form id="adminReleaseForm" class="space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="adminReleaseVersion" class="block text-[10px] text-zinc-400 mb-1">バージョン</label>
+                <input id="adminReleaseVersion" type="text" maxlength="32" placeholder="v2.6" class="w-full h-8 px-2.5 rounded-md studio-input text-xs mono" />
+              </div>
+              <div class="col-span-2">
+                <label for="adminReleaseTitle" class="block text-[10px] text-zinc-400 mb-1">アップデート名</label>
+                <input id="adminReleaseTitle" type="text" maxlength="120" placeholder="新機能・モデル追加アップデート" class="w-full h-8 px-2.5 rounded-md studio-input text-xs" />
+              </div>
+            </div>
+            <div>
+              <label for="adminReleaseNotes" class="block text-[10px] text-zinc-400 mb-1">変更内容メモ</label>
+              <textarea id="adminReleaseNotes" rows="2" maxlength="800" placeholder="今回の追加・改善ポイント..." class="w-full px-2.5 py-1.5 rounded-md studio-input text-xs resize-none"></textarea>
+            </div>
+            <div id="adminReleaseError" class="hidden rounded-md bg-rose-500/10 border border-rose-500/30 px-2.5 py-1.5 text-[11px] text-rose-200"></div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button type="submit" id="btnAdminReleaseSave" class="h-8 px-3 rounded-md btn-ghost border border-white/[0.12] text-xs font-semibold text-zinc-200">
+                文面のみ保存
+              </button>
+              <button type="button" id="btnAdminReleasePublishNow" class="h-8 px-3.5 rounded-md bg-amber-400 text-zinc-950 text-xs font-bold hover:bg-amber-300">
+                今すぐ先行公開（7日後に一般反映）
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="toyCatalogModal" class="hidden fixed inset-0 z-[104] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl max-h-[88dvh] rounded-xl bg-[#111318] border border-white/[0.12] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="boxes" class="w-4 h-4 text-emerald-300"></i>
+          <h2 id="toyCatalogTitle" class="text-sm font-bold text-white">トイ図鑑からパーツ追加</h2>
+          <span id="toyCatalogCount" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-zinc-300 mono">199種</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div id="toyCatalogPromptActions" class="hidden flex items-center gap-1.5">
+            <button type="button" id="btnToySelectClear" class="h-7 px-2 rounded-md btn-ghost text-[11px] text-zinc-300">すべて解除</button>
+            <button type="button" id="btnToySelectVisible" class="h-7 px-2 rounded-md btn-ghost text-[11px] text-emerald-300">表示中を追加</button>
+            <button type="button" id="btnToySelectDone" class="h-7 px-3 rounded-md btn-primary text-[11px] font-bold">この選択で決定</button>
+          </div>
+          <button type="button" id="btnCloseToyCatalog" class="w-7 h-7 rounded-md btn-ghost flex items-center justify-center text-zinc-400 hover:text-white">×</button>
+        </div>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div id="toyCatalogMainHint" class="hidden rounded-lg bg-sky-500/10 border border-sky-500/25 px-3 py-2 text-[11px] text-sky-100">
+          使いたいパーツをクリックして選択し、主役にするパーツの <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">★ メイン</span> を押すと、本体（65〜80%）をそのパーツで組み、残り（サブ）を爪・関節・装飾に使います。
+        </div>
+        <div id="toyCatalogEarlyBanner" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200"></div>
+        <input id="toyCatalogSearch" type="text" placeholder="日本語名・英語ID・カテゴリで検索（例: ミサイル, ソファ, クマ, テトラキューブ, テレビ...）" class="w-full h-8 px-3 rounded-md studio-input text-xs" />
+        <div id="toyCatalogCats" class="flex flex-wrap gap-1"></div>
+        <div id="toyCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
+</body>
+</html>
